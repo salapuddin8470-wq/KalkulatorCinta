@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Cinta</title>
+    <style>
+        /* CSS untuk Styling Dasar */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #1a1a1a; /* Dark Charcoal Gray yang Elegan */
+            display: flex;
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white; 
+        }
+
+        .container {
+            background-color: #2c2c2c; 
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); 
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            /* Bingkai Kontainer Utama */
+            border: 1px solid #444444; /* Bingkai abu-abu gelap yang halus */
+        }
+
+        h1 {
+            color: #ff99aa; 
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #aaaaaa; 
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            /* Penyesuaian Bingkai Input */
+            border: 1px solid #777777; /* Bingkai sedikit lebih terang agar menonjol */
+            background-color: #383838; 
+            color: white; 
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        
+        input[type="text"]:focus {
+            /* Efek saat input difokuskan (diklik) */
+            border: 2px solid #ff99aa; /* Bingkai warna pink saat aktif */
+            outline: none; /* Menghilangkan outline default browser */
+        }
+
+        button {
+            background-color: #e94e77; 
+            color: white;
+            padding: 12px 20px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #d13a61;
+        }
+
+        #result {
+            margin-top: 30px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff99aa; 
+            min-height: 30px; 
+        }
+
+        #interpretation {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #cccccc; 
+            text-align: justify;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 12px;
+            color: #777777; 
+        }
+
+        .footer strong {
+            color: #cccccc;
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="container">
+    <h1>💖 Kalkulator Cinta 💞</h1>
+    
+    <label for="name1">Nama Anda:</label>
+    <input type="text" id="name1" placeholder="Masukkan nama Anda..." required>
+
+    <label for="name2">Nama Pasangan:</label>
+    <input type="text" id="name2" placeholder="Masukkan nama pasangan..." required>
+
+    <button onclick="calculateLove()">Hitung Kecocokan</button>
+    
+    <button id="shareButton" onclick="shareResult()" style="background-color: #66cc66; margin-top: 10px; display: none;">Bagikan Hasil di WhatsApp</button>
+
+    <div id="result"></div>
+    <div id="interpretation"></div> 
+</div>
+
+    <div class="footer">
+        Dibuat dengan cinta oleh <strong>Rikoba</strong>
+    </div>
+
+    <script>
+    // Variabel Global untuk menyimpan data terakhir
+    let currentNames = { name1: "", name2: "" };
+    let currentPercentage = 0;
+    
+    // --- 1. FUNGSI UNTUK MEMUAT HASIL SAAT STARTUP ---
+    function loadResultFromLocal() {
+        // Cek apakah ada data tersimpan di Local Storage
+        const savedResult = localStorage.getItem('loveCalculatorResult');
+        
+        if (savedResult) {
+            const data = JSON.parse(savedResult);
+            
+            // Set variabel global dan input field
+            currentNames = data.names;
+            currentPercentage = data.percentage;
+            
+            document.getElementById('name1').value = data.names.name1;
+            document.getElementById('name2').value = data.names.name2;
+            
+            // Tampilkan hasil di UI
+            displayResult(data.names.name1, data.names.name2, data.percentage);
+            
+            console.log("Hasil lama berhasil dimuat dari Local Storage.");
+        }
+    }
+
+    // --- FUNGSI UNTUK MENYIMPAN HASIL SETELAH PERHITUNGAN ---
+    function saveResultToLocal(name1, name2, percentage) {
+        const resultData = {
+            names: { name1: name1, name2: name2 },
+            percentage: percentage,
+            timestamp: new Date().getTime() // Waktu penyimpanan
+        };
+        // Menyimpan data sebagai string JSON
+        localStorage.setItem('loveCalculatorResult', JSON.stringify(resultData));
+    }
+
+    // --- FUNGSI BARU: DISPLAY RESULT (UNTUK MENGHINDARI DUPLIKASI KODE) ---
+    function displayResult(name1, name2, percentage) {
+        const resultDiv = document.getElementById('result');
+        const interpretationDiv = document.getElementById('interpretation');
+        const shareButton = document.getElementById('shareButton');
+        
+        const interpretationText = getLoveInterpretation(percentage);
+        
+        // Tampilkan Hasil Utama
+        resultDiv.style.color = "#ff99aa";
+        resultDiv.innerHTML = `${name1} dan ${name2}: **${percentage}%** Cocok!`;
+        
+        // Tampilkan Keterangan Interpretasi
+        interpretationDiv.style.color = "#cccccc"; 
+        interpretationDiv.style.fontSize = "16px";
+        interpretationDiv.style.marginTop = "15px";
+        interpretationDiv.innerHTML = interpretationText.replace(/\*\*/g, '<strong>'); 
+
+        // Tampilkan Pesan Bonus Nama
+        const bonusMessage1 = getNameBonusMessage(name1);
+        const bonusMessage2 = getNameBonusMessage(name2);
+
+        if (bonusMessage1 || bonusMessage2) {
+            interpretationDiv.innerHTML += "<br><br><b>Pesan Khusus:</b><br>";
+            if (bonusMessage1) interpretationDiv.innerHTML += bonusMessage1 + "<br>";
+            if (bonusMessage2) interpretationDiv.innerHTML += bonusMessage2 + "<br>";
+        }
+        
+        // Tampilkan tombol share
+        shareButton.style.display = 'block'; 
+    }
+    
+    // --- 2. FUNGSI UTAMA CALCULATION (SUDAH DI-UPDATE) ---
+    function calculateLove() {
+        const name1 = document.getElementById('name1').value.trim();
+        const name2 = document.getElementById('name2').value.trim();
+        const resultDiv = document.getElementById('result');
+        const interpretationDiv = document.getElementById('interpretation');
+        const shareButton = document.getElementById('shareButton');
+        const hitungButton = document.querySelector('button[onclick="calculateLove()"]'); 
+
+        // 1. Validasi
+        if (name1 === "" || name2 === "") {
+            // ... (Kode validasi seperti sebelumnya)
+            resultDiv.innerHTML = "Mohon masukkan kedua nama!";
+            resultDiv.style.color = "red";
+            interpretationDiv.innerHTML = ""; 
+            shareButton.style.display = 'none'; 
+            return;
+        }
+
+        // --- Efek Loading Dimulai ---
+        hitungButton.disabled = true; 
+        hitungButton.innerHTML = "Menghitung... "; 
+        resultDiv.innerHTML = "Menganalisis data... ";
+        resultDiv.style.color = "#ff99aa";
+        interpretationDiv.innerHTML = ""; 
+        shareButton.style.display = 'none';
+
+        // Set delay 1.5 detik
+        setTimeout(() => {
+            // Logika Perhitungan
+            let percentage = (Math.random() * 50) + 50;
+            percentage = Math.floor(percentage);
+            if (name1[0].toLowerCase() === name2[0].toLowerCase()) {
+                percentage += 5; 
+            }
+            if (percentage > 100) percentage = 100;
+            
+            // --- 3. PANGGIL FUNGSI SAVE ---
+            saveResultToLocal(name1, name2, percentage);
+            
+            // Perbarui variabel global dan tampilan
+            currentNames = { name1: name1, name2: name2 };
+            currentPercentage = percentage;
+            displayResult(name1, name2, percentage);
+            
+            // Aktifkan kembali tombol
+            hitungButton.disabled = false;
+            hitungButton.innerHTML = "Hitung Kecocokan";
+
+        }, 1500); 
+    }
+    
+    // --- FUNGSI SHARE DAN BONUS (TIDAK BERUBAH) ---
+    function shareResult() {
+        // ... (Kode share result yang sudah ada)
+        const name1 = currentNames.name1;
+        const name2 = currentNames.name2;
+        const percentage = currentPercentage;
+
+        if (percentage === 0) {
+            alert("Hitung kecocokan terlebih dahulu!");
+            return;
+        }
+
+        const shareText = ` Hasil Kalkulator Cinta! \n\nPasangan ${name1} dan ${name2} mendapatkan skor ${percentage}% cocok!\n\nCobain yuk di ${window.location.href}`;
+        const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareText)}`;
+
+        window.open(whatsappUrl, '_blank');
+    }
+
+    function getNameBonusMessage(name) {
+        // ... (Kode bonus message yang sudah ada)
+        const lowerName = name.toLowerCase();
+        if (lowerName.includes("riko")) {
+            return " Aura Riko membawa energi keberuntungan dalam urusan asmara!";
+        } else if (lowerName.includes("aini")) {
+            return " Cinta Aini dikenal tulus, memberikan dasar yang sangat kuat pada hubungan ini!";
+        } else if (lowerName.length > 8) {
+            return " Nama yang panjang menunjukkan kedewasaan dalam menghadapi komitmen.";
+        } else {
+            return "";
+        }
+    }
+    
+    function getLoveInterpretation(percentage) {
+        // ... (Kode interpretasi yang sudah ada)
+        if (percentage >= 90) {
+            return "Kecocokan **SUPER**! Kalian adalah pasangan tak terpisahkan, ditakdirkan bersama dengan ikatan yang sangat kuat.";
+        } else if (percentage >= 70) {
+            return "Kecocokan **TINGGI**! Hubungan kalian memiliki potensi besar, penuh gairah, dan saling pengertian yang baik. Pertahankan!";
+        } else if (percentage >= 50) {
+            return "Kecocokan **SEDANG**! Ada dasar yang kuat, namun diperlukan usaha dan komunikasi yang lebih terbuka untuk mengatasi perbedaan kecil.";
+        } else if (percentage >= 30) {
+            return "Kecocokan **PERLU USAHA**! Hubungan ini butuh perhatian ekstra. Fokus pada kesamaan dan belajar untuk berkompromi satu sama lain.";
+        } else {
+            return "Kecocokan **MINIMAL**! Mungkin ada tantangan besar di depan. Penting untuk saling jujur tentang apa yang kalian inginkan.";
+        }
+    }
+
+    // --- 4. PANGGIL FUNGSI LOAD SAAT HALAMAN SELESAI DIMUAT ---
+    // Pastikan semua elemen UI sudah tersedia sebelum memanggil fungsi ini
+    window.onload = loadResultFromLocal;
+    
+</script>
+
+</body>
+</html>
